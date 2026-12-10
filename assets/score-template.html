@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>{{曲名}}尺八假名谱（简谱对照改编版）</title>
+<style>
+  body{max-width:1040px;margin:0 auto;padding:36px 28px;font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;color:#222;background:#fff;line-height:1.65}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .sub{color:#666;font-size:13px;margin-bottom:18px}
+  h2{font-size:16px;font-weight:600;border-bottom:1px solid #ddd;padding-bottom:6px;margin:32px 0 14px}
+  h3{font-size:14px;font-weight:600;margin:22px 0 8px;color:#0C447C}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .meta div{background:#F1EFE8;border:1px solid #d8d6cd;border-radius:8px;padding:6px 12px;font-size:12.5px}
+  .note-implicit{font-size:12.5px;color:#555;background:#FAF9F6;border-left:3px solid #B4B2A9;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+  th,td{border:1px solid #ccc;padding:5px 9px;text-align:center}
+  th{background:#F1EFE8;font-weight:500}
+  td.l,th.l{text-align:left}
+  .svc{border:1px solid #c9c7be;border-radius:9px;padding:14px 10px 8px;position:relative;background:#FBFAF7;display:inline-block;margin:4px 6px 4px 0;vertical-align:top}
+  .mnum{position:absolute;top:-8px;left:9px;background:#fff;padding:0 4px;font-size:10px;color:#999}
+  .pick{position:absolute;top:-8px;right:8px;background:#fff;padding:0 4px;font-size:10px;color:#A32D2D}
+  .notes{display:flex;align-items:flex-end;gap:3px}
+  .n{text-align:center;min-width:15px}
+  .jp{font-size:14px;color:#2C2C2A;white-space:nowrap}
+  .kn{font-size:17px;font-weight:500;color:#0C447C;white-space:nowrap;margin-top:4px}
+  .kn sup{font-size:9px;color:#A32D2D;font-weight:400}
+  .kn .k{font-size:9px}
+  /* 半音位＝红色删除线贯穿假名本体（甲上标保留） */
+  .kn .h{text-decoration:line-through;text-decoration-color:#a4553f;text-decoration-thickness:1.5px;text-decoration-skip-ink:none}
+  .od{position:relative;display:inline-block}
+  .od::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-5px;width:3px;height:3px;border-radius:50%;background:#2C2C2A}
+  .ou{position:relative;display:inline-block}
+  .ou::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-5px;width:3px;height:3px;border-radius:50%;background:#2C2C2A}
+  .hint{font-size:12px;color:#666;margin:8px 2px 18px}
+  .hint b{color:#444;font-weight:500}
+  .syswarn{font-size:12.5px;color:#7A2E2E;background:#FDF6F5;border-left:3px solid #C77A7A;padding:9px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .tozan{font-size:12px;color:#666}
+  .foot{font-size:12px;color:#777;border-top:1px solid #ddd;margin-top:34px;padding-top:12px}
+  .printbar{margin:6px 2px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .printbtn{display:inline-block;padding:7px 18px;font-size:13px;font-family:inherit;color:#fff;
+            background:#A32D2D;border:none;border-radius:6px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .printbtn:hover{background:#872424}
+  .printbtn:active{transform:translateY(1px)}
+  .phint{font-size:12px;color:#666}
+  @media print{.svc{break-inside:avoid}h2{break-after:avoid}body{padding:10px}.printbar{display:none}}
+</style>
+</head>
+<body>
+
+<!-- 标题区 -->
+<h1>《{{曲名}}》尺八假名谱</h1>
+<div class="sub">{{作曲者}}曲 · 原调 {{原调}} · 尺八改编对照谱（简谱＋假名谱）</div>
+<div class="meta">
+  <div>适用乐器：{{管长}}</div>
+  <div>记谱流派：<b>琴古流</b></div>
+  <div>原调：{{原调}}</div>
+  <div>本谱记法：<b>{{本谱调}}</b></div>
+  <div>拍号：{{拍号}}</div>
+  <div>速度：{{速度}}</div>
+  <div>音域：{{音域}}</div>
+  <div>甲音：{{甲音情况}}</div>
+</div>
+
+<div class="printbar"><button class="printbtn" onclick="window.print()">打印此页</button><span class="phint">点击即可唤起浏览器打印对话框，连接本地打印机输出（A4 纵向、缩放 100%、勾选「背景图形」花纹才会印出）。</span></div>
+
+<div class="syswarn">
+  <b>假名体系说明：</b>本谱用<b>琴古流</b>假名 —— 基本假名为 <b>ロ ツ レ チ リ</b>，<b>不使用 ハ</b>；半音位用<b>红色删除线</b>（不写「半」字），リ 的甲音写作 <b>ヒ</b>。
+  都山流所称的「ハ」在本谱记作 <b>リ</b>，都山流的「ヒ」在本谱记作 <b>イ</b>。对照表末列为都山流写法，便于习惯都山谱的演奏者换算。
+</div>
+
+<!-- 改编说明：讲清移调理由 -->
+<div class="note-implicit">
+  <b>为什么记作 {{本谱调}}：</b>{{移调理由。说明原旋律的音域如何超出尺八范围、为什么选这个落点、核心骨干音落在哪些指法上、是否需要甲音。}}
+</div>
+
+<!-- 对照表 -->
+<h2>一、对照表（本谱全部指法）</h2>
+<table>
+  <tr><th>原谱（{{原调}}）</th><th>实际音</th><th>本谱（{{本谱调}}）</th><th>假名（琴古流）</th><th>运指（1.8尺）</th><th>都山流写法</th><th>出现频度</th></tr>
+  <tr><td>{{原谱记号}}</td><td>{{实际音}}</td><td>{{本谱音级}}</td><td class="kn">{{假名}}</td><td class="l">{{运指}}</td><td class="tozan">{{都山对应}}</td><td>{{频度}}</td></tr>
+  <!-- 按实际用到的指法增减行；半音位用 <span class="h">ツ</span>（红删除线）、甲音用 <sup>甲</sup> -->
+  <!-- 都山流写法列：リ→ハ；其余同名。注意本谱的 ヒ 是 リ 的甲音，与都山流的 ヒ 无关 -->
+</table>
+<div class="note-implicit">{{一句话点出本曲的"性格音"与骨架指法。}}</div>
+
+<!-- 乐谱 -->
+<h2>二、乐谱</h2>
+
+<h3>A 段 · {{段落名}}</h3>
+<div>
+  <div class="svc"><span class="mnum">弱起</span><div class="notes">
+    <div class="n"><div class="jp"><span class="od">6</span></div><div class="kn">ツ</div></div>
+  </div></div>
+  <div class="svc"><span class="mnum">1</span><div class="notes">
+    <div class="n"><div class="jp"><span class="od">3 3</span></div><div class="kn">リ リ</div></div>
+    <div class="n"><div class="jp"><span class="od">6</span> —</div><div class="kn">ツ —</div></div>
+  </div></div>
+</div>
+<div class="hint">{{本段奏法提示：アタリ/メリ/カリ/ゆり 的运用}}</div>
+
+<!--
+  小节卡片制作说明：
+  - 一个 .svc = 一小节；.mnum 小节号，.pick 段落标记（如 B:）
+  - 每个音符一个 .n，内含 .jp（简谱）与 .kn（假名），两者必须一一对应
+  - 低音点：<span class="od">6</span>；高音点：<span class="ou">1̇</span>
+  - 延长用 —，延音线用 ⌒
+  - 音位性半音：<span class="h">ツ</span>/<span class="h">レ</span>/<span class="h">リ</span>（红色删除线，绝不写「半」字）
+  - 甲音：ツ<sup>甲</sup>；リ 的甲音写作 ヒ，其半音写作 <span class="h">ヒ</span>
+  - 表情性滑音才用メリ/カリ（与音位性半音区分开）
+  - 建议每行 2–4 小节，乐句之间用 <div class="hint"> 写演奏提示
+  - ⚠️ 禁止出现 ハ；リ 的甲音写作「ヒ」，**写「リ甲」即判错**，也不得当作 イ
+-->
+
+<h3>B 段 · {{段落名}}</h3>
+<div>
+  <div class="svc"><span class="mnum">N</span><span class="pick">B:</span><div class="notes">
+    <div class="n"><div class="jp"><span class="od">3</span></div><div class="kn">リ</div></div>
+    <div class="n"><div class="jp"><span class="od">4</span></div><div class="kn"><span class="h">ツ</span><sup>甲</sup></div></div>
+  </div></div>
+</div>
+<div class="hint">{{提示}}</div>
+
+<h3>C 段 · {{段落名}}</h3>
+<div>
+  <div class="svc"><span class="mnum">N</span><span class="pick">C:</span><div class="notes">
+    <div class="n"><div class="jp"><span class="od">6</span></div><div class="kn">ツ</div></div>
+  </div></div>
+</div>
+<div class="hint">{{提示}}</div>
+
+<!-- 可选：降难度版本 -->
+<h3>简奏版（降难度，推荐先练这个）</h3>
+<div class="note-implicit">{{若有甲音或深メリ段落，提供一个降八度或简化的替代方案。}}</div>
+
+<!-- 演奏要点 -->
+<h2>三、演奏要点</h2>
+<table>
+  <tr><th class="l" style="width:140px">要点</th><th class="l">说明</th></tr>
+  <tr><td class="l"><b>アタリ（吐音）</b></td><td class="l">{{本曲同音反复处是否需要断音}}</td></tr>
+  <tr><td class="l"><b>メリ / カリ</b></td><td class="l">{{本曲的关键半音与正音校正}}</td></tr>
+  <tr><td class="l"><b>音色性格</b></td><td class="l">{{该曲应有怎样的气质，气息如何分配}}</td></tr>
+  <tr><td class="l"><b>ゆり颤音</b></td><td class="l">{{长音处理}}</td></tr>
+  <tr><td class="l"><b>速度与呼吸</b></td><td class="l">{{速度、换气点规划}}</td></tr>
+</table>
+
+<!-- 使用注意 -->
+<h2>四、使用注意</h2>
+<div class="note-implicit">
+  1. 本谱为<b>尺八改编参考谱</b>，记谱用<b>琴古流</b>假名（ロ ツ レ チ リ，无 ハ；半音位用红色删除线；リ 的甲音写作 ヒ）。旋律来源：{{数据来源与交叉验证情况；不可靠的部分要明示}}<br>
+  2. {{调性处理说明}}<br>
+  3. {{版本差异提示}}<br>
+  4. {{其他管长的移谱需求}}
+</div>
+
+<div class="foot">原曲：{{作曲者}}《{{曲名}}》· 本谱为爱好者学习用的改编对照谱，请勿用于商业用途 · 制谱：shakuhachi-kana-arranger · {{日期}}</div>
+
+<script>
+(function(){
+  var b=document.querySelector('.printbtn');
+  if(b){ b.onclick=null; b.addEventListener('click',function(){ window.print(); }); }
+})();
+</script>
+
+</body>
+</html>

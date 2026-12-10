@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<title>听音记谱器 · 哼唱与音频转简谱</title>
+<style>
+:root{
+  --bg:#f7f6f3;--card:#fff;--line:#e5e2dc;--tx:#2c2c2a;--tx2:#5f5e5a;--tx3:#9a978f;
+  --amber:#BA7517;--amberbg:#FAEEDA;--ambertx:#633806;--amber2:#854F0B;
+  --blue:#378ADD;--bluebg:#E6F1FB;--bluetx:#0C447C;--blue2:#185FA5;
+  --teal:#1D9E75;--tealbg:#E1F5EE;--tealtx:#085041;
+  --red:#E24B4A;--redbg:#FCEBEB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:28px 20px 72px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+h2{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--tx2);font-size:13.5px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row+.row{margin-top:12px}
+label.lab{font-size:13px;color:var(--tx2);min-width:44px}
+select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--tx);min-width:120px}
+button{font:inherit;font-size:13.5px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:var(--tx);cursor:pointer;transition:background .12s}
+button:hover:not(:disabled){background:#f2f0eb}
+button:disabled{opacity:.42;cursor:default}
+button.pri{background:var(--ambertx);border-color:var(--ambertx);color:#fff}
+button.pri:hover:not(:disabled){background:#4d2a05}
+button.dan{background:var(--redbg);border-color:#F7C1C1;color:#A32D2D}
+.filebtn{font-size:13.5px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.filebtn:hover{background:#f2f0eb}
+input.txt{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--tx);min-width:180px}
+input.num{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--tx);width:96px}
+.steps{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ambertx);border-radius:10px;
+  padding:14px 18px;margin:0 0 14px;font-size:13.2px;color:var(--tx2);line-height:1.75}
+.steps b{color:var(--tx)}
+.steps ol{margin:6px 0 0;padding-left:22px}
+.steps li{margin-bottom:4px}
+.steps code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f2f0eb;
+  border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.hint{font-size:12.5px;color:var(--tx3)}
+.pill{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:20px;
+  background:var(--bluebg);color:var(--bluetx);border:1px solid #B5D4F4}
+.pill.warn{background:var(--amberbg);color:var(--ambertx);border-color:#FAC775}
+
+.monitor{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.big{font-size:64px;font-weight:500;letter-spacing:-1px;line-height:64px;min-height:64px;min-width:190px;
+  color:#c9c6bf;font-variant-numeric:tabular-nums}
+.big.on{color:var(--tealtx)}
+.bigs{flex:1;min-width:260px}
+.meta{font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.centswrap{margin-top:12px}
+.centsbar{position:relative;height:8px;background:#f0eee9;border-radius:5px;overflow:hidden}
+.centsbar .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#c9c6bf}
+.needle{position:absolute;top:-3px;left:50%;width:3px;height:14px;background:var(--teal);border-radius:2px;
+  transform:translateX(-50%);transition:left .06s linear}
+.cents-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);margin-top:4px}
+.jpbig{font-size:40px;font-weight:500;color:var(--blue2);min-width:90px;text-align:center;line-height:1.1}
+.jpbig sup,.jpbig sub{font-size:.5em}
+.jpbig .none{font-size:16px;color:var(--tx3);font-weight:400}
+
+.heads{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.notes{display:flex;flex-wrap:wrap;gap:7px}
+.note{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:46px;padding:6px 8px 7px;border-radius:9px;background:var(--bluebg);border:1px solid #D3E4F7}
+.note .nm{font-size:12px;color:var(--blue2);font-variant-numeric:tabular-nums;line-height:1.3}
+.note .jp{font-size:19px;font-weight:500;color:var(--bluetx);line-height:1.2}
+.note .jp sup,.note .jp sub{font-size:.5em}
+.note.off{background:#f6f4ef;border-color:var(--line)}
+.note.off .nm{color:var(--tx3)}
+.note.off .jp{color:var(--tx2)}
+.note .jp i.acc{font-style:normal;font-size:.62em;vertical-align:.14em;color:var(--red)}
+.note.long{box-shadow:inset 0 -3px 0 #B5D4F4}
+.bar{height:6px;background:#f0eee9;border-radius:4px;overflow:hidden;margin-top:12px}
+.bar>i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}
+details.card{padding:0}
+details.card>summary{padding:15px 20px;cursor:pointer;font-size:14px;font-weight:500;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:before{content:"▸";display:inline-block;margin-right:8px;color:var(--tx3);transition:transform .15s}
+details.card[open]>summary:before{transform:rotate(90deg)}
+details.card>.body{padding:0 20px 20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--tx2);font-size:12.5px}
+td.mono{font-variant-numeric:tabular-nums}
+td.ok{color:var(--tealtx)}
+td.no{color:var(--tx3)}
+ul.tips{margin:6px 0 0;padding-left:20px;font-size:13.2px;color:var(--tx2)}
+ul.tips li{margin-bottom:6px}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f2f0eb;
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.empty{color:var(--tx3);font-size:13px;padding:14px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin-top:14px}
+.legend b{font-weight:500;color:var(--tx)}
+svg.bar2{vertical-align:-2px}
+/* ===== 尺八假名层：把识别结果直接接上尺八假名谱流程 ===== */
+.note{min-width:52px}
+.note .kn{font-size:20px;font-weight:500;color:#0F6E52;line-height:1.15;letter-spacing:.3px}
+.note .kn sup{font-size:.5em}
+.note .kn s{text-decoration-color:var(--red);text-decoration-thickness:2px}
+.note .kn i{font-style:normal;font-size:15px}
+.note.undef{background:var(--redbg);border-color:#F7C1C1}
+.note.undef .kn{color:#A32D2D}
+.note.low,.note.high{background:var(--amberbg);border-color:#FAC775}
+.note.low .kn,.note.high .kn{color:var(--ambertx)}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:#f2f0eb}
+tr.picked td{background:var(--bluebg)}
+tr.picked td:first-child{font-weight:500}
+.knnote{font-size:12.5px;color:var(--tx2);margin-top:12px;line-height:2}
+.knnote code{font-family:inherit;font-size:13px;background:#f2f0eb;border:1px solid var(--line);
+  border-radius:4px;padding:1px 5px}
+.knnote .half{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>听音记谱器</h1>
+  <p class="sub">哼一段、吹一段，或者丢一个音频文件进来，直接得到音名序列、简谱数字，以及按所选管长算好的尺八假名（ロ ツ レ チ リ）。不需要任何乐理基础。</p>
+  <div class="steps">
+    <b>用法（三步）：</b>
+    <ol>
+      <li><b>听。</b>点「开始听（麦克风）」自己哼一遍／对着麦吹，或「上传音频文件」（手机录的也行）。<b>自己哼的单旋律最准</b>。</li>
+      <li><b>核。</b>看一眼识别结果里的音名与简谱；调号、管长可以随时改，假名会立刻跟着换。</li>
+      <li><b>交。</b>点 <b>「下载尺八谱数据 .json」</b>，把下载到的文件（或「导出尺八谱数据」复制出的内容）交给 你的 Agent 的<b>尺八假名谱</b>技能，即可排出可打印的 A4 假名谱。</li>
+    </ol>
+    <span class="hint">麦克风不可用时（浏览器不给权限），改用「上传音频文件」效果一样。本工具只保证「有哪些音、什么顺序」，<b>节奏仅供参考</b>。</span>
+  </div>
+
+  <section class="card">
+    <div class="row">
+      <label class="lab">调号</label>
+      <select id="keySel">
+        <option selected value="auto">自动判断</option>
+        <option value="0">1 = C</option>
+        <option value="1">1 = D♭</option>
+        <option value="2">1 = D</option>
+        <option value="3">1 = E♭</option>
+        <option value="4">1 = E</option>
+        <option value="5">1 = F</option>
+        <option value="6">1 = F♯</option>
+        <option value="7">1 = G</option>
+        <option value="8">1 = A♭</option>
+        <option value="9">1 = A</option>
+        <option value="10">1 = B♭</option>
+        <option value="11">1 = B</option>
+      </select>
+      <span class="hint" id="keyHint"></span>
+    </div>
+    <div class="row">
+      <label class="lab">管长</label>
+      <select id="tubeSel">
+        <option value="0">1.5 尺（F 管）</option>
+        <option value="1">1.6 尺（E 管）</option>
+        <option selected value="2">1.8 尺（D 管 · 主力）</option>
+        <option value="3">2.0 尺（C 管）</option>
+        <option value="4">2.2 尺（B♭ 管）</option>
+      </select>
+      <span class="hint" id="tubeHint"></span>
+    </div>
+    <div class="row">
+      <label class="lab">曲名</label>
+      <input class="txt" id="titleInput" placeholder="例如：故乡 / 听音练习 1" type="text">
+      <span class="hint">填了曲名，导出的文件名与谱面标题就用它。</span>
+    </div>
+    <div class="row">
+      <label class="lab">拍号</label>
+      <select id="meterSel">
+        <option value>自由（不排小节）</option>
+        <option selected value="4/4">4/4</option>
+        <option value="3/4">3/4</option>
+        <option value="2/4">2/4</option>
+        <option value="6/8">6/8</option>
+      </select>
+      <label class="lab">速度</label>
+      <input class="num" id="bpmInput" max="240" min="30" placeholder="♩= 可选" type="number">
+      <span class="hint">填了拍号与速度，导出时按拍把音排进小节；不填就只导出音高序列（分小节的草案交给技能）。</span>
+    </div>
+    <div class="row">
+      <button class="pri" id="micBtn">开始听（麦克风）</button>
+      <button disabled id="stopBtn">停止</button>
+      <label class="filebtn">上传音频文件<input accept="audio/*" hidden id="fileInput" type="file"></label>
+      <button id="clearBtn">清空</button>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="hint" id="status">等待输入。点「开始听」哼一段，或上传一个音频文件。</div>
+  </section>
+
+  <section class="card monitor">
+    <div class="big" id="bigNote">—</div>
+    <div class="bigs">
+      <div class="meta" id="bigMeta">没有检测到声音</div>
+      <div class="centswrap">
+        <div class="centsbar"><div class="mid"></div><div class="needle" id="needle"></div></div>
+        <div class="cents-scale"><span>-50 音分</span><span>准</span><span>+50 音分</span></div>
+      </div>
+    </div>
+    <div class="jpbig" id="bigJp"><span class="none">简谱</span></div>
+  </section>
+
+  <section class="card">
+    <div class="heads">
+      <div>
+        <h2>识别结果</h2>
+        <div class="hint" id="notesMeta">还没有内容</div>
+      </div>
+      <div class="row">
+        <button disabled id="copyBtn">复制音名序列</button>
+        <button disabled id="dlBtn">下载 txt</button>
+        <button disabled id="jsonBtn">导出尺八谱数据</button>
+        <button disabled id="jsonDlBtn">下载尺八谱数据 .json</button>
+      </div>
+    </div>
+    <div class="notes" id="notes"><div class="empty">识别出的音符会按顺序排在这里：上排音名，中排简谱，下排尺八假名。</div></div>
+    <div class="legend">
+      <span><b>音名</b> 如 D4、F4 —— 上方是字母，下方数字是八度</span>
+      <span><b>简谱</b> 数字上方的点＝高八度，下方＝低八度，♯＝升高半音</span>
+      <span><b>假名</b> 按上面所选管长的实际指法：<span class="half">ツ</span> ＝ 半音位（谱面用删除线），小号「甲」＝ 高八度，ヒ ＝ リ 的甲音；<b>?</b> ＝ 本管无既定写法，<b>↓</b> ＝ 低于筒音、<b>↑</b> ＝ 高于尺八常用音域（都需八度折叠）</span>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>尺八对应：这个调该用哪支管、筒音作几</summary>
+    <div class="body">
+      <div id="tubeTable"></div>
+      <ul class="tips">
+        <li>「筒音作 N」和简谱的「1 = X」是同一件事的两种说法。筒音的音名固定由管长决定，作 N 只是换一种读法。</li>
+        <li>换读法<b>不会减少半音数量</b>——假名就是指法，半音数由曲子本身的音高决定。要真减少俯吹，只有换管长、移调、或简奏替代三条路。</li>
+        <li>表中「—」表示该管在这个调下筒音会落在变化音上，读起来别扭，一般不选。</li>
+        <li>上表说的是「同一支管在这个调下读作几」；点某一行就能把它设成上面的「管长」，识别结果里的假名会立刻跟着换。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>怎么用 · 以及它做不到什么</summary>
+    <div class="body">
+      <ul class="tips">
+        <li><b>最准的用法：</b>听会旋律后，自己哼一遍录进来。你哼的是单旋律，没有伴奏干扰，准确率比直接分析原曲高一大截。</li>
+        <li><b>麦克风没法用？</b>用手机录音，把文件传上来分析，效果一样。</li>
+        <li><b>音高能测，节奏测不准。</b>这个工具只保证「有哪些音、什么顺序」，长短只是参考。节奏要靠你对着原曲数拍子，或者交给我处理。</li>
+        <li><b>它一次只认一个音。</b>和弦、伴奏、复音一起响会乱。先分离音轨或清唱。</li>
+        <li><b>环境要安静。</b>电视、说话声、混响都会污染结果。</li>
+        <li><b>拿到结果后：</b>点「导出尺八谱数据」把整段发给我（音名、简谱、假名、半音位、时长都在里面），我照着直接排 A4 打印谱。</li>
+        <li><b>假名是怎么来的：</b>假名＝指法，只由管长决定；简谱＝读法，只由调号决定。两者互不影响——换个调号简谱会变、假名不变；换支管假名会变、简谱不变。</li>
+      </ul>
+    </div>
+  </details>
+
+</div>
+
+<script>
+var NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var NOTE_DISP  = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+var DEG = {0:'1',1:'#1',2:'2',3:'#2',4:'3',5:'4',6:'#4',7:'5',8:'#5',9:'6',10:'#6',11:'7'};
+var MAJOR = [0,2,4,5,7,9,11];
+var TUBES = [
+  {name:'1.5 尺', pc:5,  root:65, label:'F 管'},
+  {name:'1.6 尺', pc:4,  root:64, label:'E 管'},
+  {name:'1.8 尺', pc:2,  root:62, label:'D 管（主力）'},
+  {name:'2.0 尺', pc:0,  root:60, label:'C 管'},
+  {name:'2.2 尺', pc:10, root:58, label:'B♭ 管'}
+];
+
+/* ===== 尺八假名层（琴古流：ロ ツ レ チ リ）=====
+   假名＝指法，只由「管长」决定；简谱是读法，由「1 = X」决定。两者互不影响。
+   偏移量 = 该音相对筒音的半音数，五声骨架落在 0/3/5/7/10。
+   半音位一律加删除线（不写「半」字）；リ 的甲音写作 ヒ。 */
+var KANA = {
+  0:{k:'ロ'}, 2:{k:'ツ',half:1}, 3:{k:'ツ'},
+  4:{k:'レ',half:1}, 5:{k:'レ'},
+  6:{k:'チ',half:1}, 7:{k:'チ'},
+  9:{k:'リ',half:1}, 10:{k:'リ'}
+};
+var KANA_UNDEF = {1:1, 8:1, 11:1};   /* 无既定写法，必须人工确认，不可自行发明 */
+
+function kanaFor(midi, rootMidi){
+  var off = midi - rootMidi;
+  if (off < 0) return {off:off, low:true};
+  var high = off > 22;                       /* ヒ（= リ 的甲音）= 筒音 + 22，是常用音域上限 */
+  if (KANA_UNDEF[off % 12]) return {off:off, undef:true, high:high};
+  var oct = Math.floor(off / 12);
+  var e = KANA[off % 12];
+  var base = e.k, sup = oct;
+  if (base === 'リ' && oct >= 1){ base = 'ヒ'; sup = oct - 1; }
+  return {off:off, base:base, sup:sup, half:!!e.half, high:high};
+}
+
+function kanaHTML(midi, rootMidi){
+  var k = kanaFor(midi, rootMidi);
+  if (k.low) return {html:'<i>↓</i>', cls:' low'};
+  if (k.undef) return {html:'<i>?</i>', cls:' undef' + (k.high ? ' high' : '')};
+  var body = k.half ? ('<s>' + k.base + '</s>') : k.base;
+  var mark = k.sup > 0 ? ('<sup>' + new Array(k.sup + 1).join('甲') + '</sup>') : '';
+  return {html: body + mark, cls: k.high ? ' high' : ''};
+}
+
+function kanaText(midi, rootMidi){
+  var k = kanaFor(midi, rootMidi);
+  if (k.low) return '↓';
+  if (k.undef) return '?';
+  return k.base + (k.sup > 0 ? new Array(k.sup + 1).join('甲') : '')
+    + (k.half ? '(半)' : '') + (k.high ? '(高)' : '');
+}
+
+function freqToMidi(f){ return 69 + 12 * Math.log2(f / 440); }
+function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function midiToName(m){
+  var r = Math.round(m);
+  return NOTE_NAMES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1);
+}
+
+var hannCache = {};
+function hannWin(n){
+  if (hannCache[n]) return hannCache[n];
+  var w = new Float64Array(n);
+  for (var i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1));
+  hannCache[n] = w;
+  return w;
+}
+
+function magAt(buf, sr, freq, win){
+  var n = win.length;
+  if (!(freq > 0) || freq >= sr * 0.5) return 0;
+  var w = 2 * Math.PI * freq / sr;
+  var cw = Math.cos(w), sw = Math.sin(w);
+  var cr = 1, ci = 0, re = 0, im = 0;
+  for (var i = 0; i < n; i++){
+    var v = buf[i] * win[i];
+    re += v * cr; im -= v * ci;
+    var ncr = cr * cw - ci * sw; ci = cr * sw + ci * cw; cr = ncr;
+  }
+  return Math.sqrt(re * re + im * im) / n * 2;
+}
+
+function harmSupport(buf, sr, f0, win){
+  var m0 = magAt(buf, sr, f0, win);
+  var mMax = m0;
+  for (var k = 2; k <= 6; k++){
+    var fk = f0 * k;
+    if (fk >= sr * 0.5) break;
+    var mk = magAt(buf, sr, fk, win);
+    if (mk > mMax) mMax = mk;
+  }
+  return mMax > 0 ? m0 / mMax : 0;
+}
+
+function freqFromLag(pick, nc, sr, minLag, maxLag){
+  var lagF = pick;
+  if (pick > minLag && pick < maxLag){
+    var y1 = nc[pick-1], y2 = nc[pick], y3 = nc[pick+1];
+    var a = (y1 + y3 - 2*y2) / 2, b = (y3 - y1) / 2;
+    if (a !== 0) lagF = pick - b / (2*a);
+  }
+  return lagF > 0 ? sr / lagF : -1;
+}
+
+function detectPitch(buf, sr, fmin, fmax){
+  var n = buf.length, i, lag;
+  var rms = 0;
+  for (i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n);
+  if (rms < 0.0045) return {f:-1, conf:0, rms:rms};
+
+  var minLag = Math.max(2, Math.floor(sr / fmax));
+  var maxLag = Math.min(n - 2, Math.ceil(sr / fmin));
+  if (maxLag <= minLag + 2) return {f:-1, conf:0, rms:rms};
+
+  var c0 = 0;
+  for (i = 0; i < n; i++) c0 += buf[i] * buf[i];
+  c0 /= n;
+  if (c0 <= 1e-12) return {f:-1, conf:0, rms:rms};
+
+  var nc = new Float64Array(maxLag + 2);
+  for (lag = minLag; lag <= maxLag; lag++){
+    var s = 0, m = n - lag;
+    for (i = 0; i < m; i++) s += buf[i] * buf[i + lag];
+    nc[lag] = (s / m) / c0;
+  }
+
+  var gmax = 0, gmaxLag = minLag;
+  for (lag = minLag; lag <= maxLag; lag++){
+    if (nc[lag] > gmax){ gmax = nc[lag]; gmaxLag = lag; }
+  }
+  if (gmax < 0.32) return {f:-1, conf:Math.max(0, gmax), rms:rms};
+
+  var pick = -1;
+  var thr = gmax * 0.90;
+  for (lag = minLag + 1; lag < maxLag; lag++){
+    if (nc[lag] >= thr && nc[lag] >= nc[lag-1] && nc[lag] >= nc[lag+1]){ pick = lag; break; }
+  }
+  if (pick < 0) pick = gmaxLag;
+
+  var f = freqFromLag(pick, nc, sr, minLag, maxLag);
+  if (!(f > 0) || f < fmin || f > fmax) return {f:-1, conf:gmax, rms:rms};
+
+  var win = hannWin(n);
+  if (harmSupport(buf, sr, f, win) < 0.22){
+    var fixedLag = -1;
+    for (var k = 2; k <= 5; k++){
+      var f2 = f * k;
+      if (f2 > fmax) break;
+      var l2 = Math.round(sr / f2);
+      if (l2 < minLag || l2 > maxLag) continue;
+      if (nc[l2] < 0.40) continue;
+      if (harmSupport(buf, sr, f2, win) >= 0.22){ fixedLag = l2; break; }
+    }
+    if (fixedLag < 0) return {f:-1, conf:gmax, rms:rms, sub:true};
+    pick = fixedLag;
+    f = freqFromLag(pick, nc, sr, minLag, maxLag);
+    if (!(f > 0) || f < fmin || f > fmax) return {f:-1, conf:gmax, rms:rms, sub:true};
+  }
+  return {f:f, conf:nc[pick], rms:rms};
+}
+
+function segmentNotes(frames, hop, minDur, minConf){
+  if (minConf === undefined) minConf = 0.50;
+  if (minDur === undefined) minDur = 0.085;
+  var raw = [], cur = null, i;
+  for (i = 0; i < frames.length; i++){
+    var fr = frames[i];
+    var mf = (fr.f > 0 && fr.conf >= minConf) ? freqToMidi(fr.f) : NaN;
+    if (isFinite(mf) && mf >= 21 && mf <= 108){
+      var m = Math.round(mf);
+      if (cur && cur.midi === m){
+        cur.frames++; cur.lastIdx = i;
+        cur.confSum += fr.conf; cur.centsSum += (mf - m) * 100; cur.rmsSum += (fr.rms || 0);
+      } else {
+        if (cur) raw.push(cur);
+        cur = {midi:m, frames:1, firstIdx:i, lastIdx:i, confSum:fr.conf,
+               centsSum:(mf - m) * 100, rmsSum:(fr.rms || 0)};
+      }
+    } else if (cur){ raw.push(cur); cur = null; }
+  }
+  if (cur) raw.push(cur);
+
+  var long = [];
+  for (i = 0; i < raw.length; i++){
+    var nn = raw[i];
+    nn.dur = (nn.lastIdx - nn.firstIdx + 1) * hop;
+    nn.rmsAvg = nn.rmsSum / nn.frames;
+    if (nn.dur >= minDur) long.push(nn);
+  }
+
+  var m1 = mergeIdx(long, frames, hop);
+  var m2 = fixOctaves(m1, hop);
+  var m3 = mergeIdx(m2, null, hop);
+
+  var out = [];
+  for (i = 0; i < m3.length; i++){
+    var t = m3[i];
+    t.start = t.firstIdx * hop;
+    t.end = (t.lastIdx + 1) * hop;
+    t.dur = t.end - t.start;
+    t.conf = t.confSum / t.frames;
+    t.cents = t.centsSum / t.frames;
+    out.push(t);
+  }
+  return out;
+}
+
+function canJoin(frames, p, c){
+  var gapF = c.firstIdx - p.lastIdx - 1;
+  if (gapF <= 0) return true;
+  if (gapF > 4) return false;
+  var thr = 0.18 * Math.min(p.rmsAvg, c.rmsAvg);
+  for (var i = p.lastIdx + 1; i < c.firstIdx; i++){
+    if ((frames[i].rms || 0) < thr) return false;
+  }
+  return true;
+}
+
+function mergeIdx(list, frames, hop){
+  var out = [];
+  for (var i = 0; i < list.length; i++){
+    var c = list[i];
+    var p = out.length ? out[out.length - 1] : null;
+    var join = false;
+    if (p && p.midi === c.midi){
+      join = frames ? canJoin(frames, p, c) : ((c.firstIdx - p.lastIdx) <= 1);
+    }
+    if (join){
+      p.frames += c.frames; p.confSum += c.confSum; p.centsSum += c.centsSum;
+      p.rmsSum += c.rmsSum; p.lastIdx = c.lastIdx;
+      p.rmsAvg = p.rmsSum / p.frames;
+      p.dur = (p.lastIdx - p.firstIdx + 1) * hop;
+      continue;
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+function fixOctaves(notes, hop){
+  for (var i = 0; i < notes.length; i++){
+    var n = notes[i];
+    var prev = i > 0 ? notes[i-1] : null;
+    var next = i < notes.length - 1 ? notes[i+1] : null;
+    var nMin = Infinity;
+    if (prev) nMin = Math.min(nMin, prev.dur);
+    if (next) nMin = Math.min(nMin, next.dur);
+    if (n.dur > 0.34 || !(n.dur < nMin * 0.92)) continue;
+    for (var k = 1; k <= 2; k++){
+      var target = n.midi + 12 * k;
+      if ((prev && prev.midi === target) || (next && next.midi === target)){ n.midi = target; break; }
+    }
+  }
+  return notes;
+}
+
+function detectKey(notes){
+  var hist = [0,0,0,0,0,0,0,0,0,0,0,0], i, k;
+  for (i = 0; i < notes.length; i++){
+    var pc = ((notes[i].midi % 12) + 12) % 12;
+    hist[pc] += Math.min(notes[i].dur, 2);
+  }
+  var bestRoot = 0, bestScore = -Infinity;
+  for (var r = 0; r < 12; r++){
+    var s = 0;
+    for (k = 0; k < 7; k++) s += hist[(r + MAJOR[k]) % 12];
+    s += hist[r] * 0.9 + hist[(r + 7) % 12] * 0.5 + hist[(r + 4) % 12] * 0.3;
+    if (s > bestScore){ bestScore = s; bestRoot = r; }
+  }
+  return bestRoot;
+}
+
+function computeBase(notes, rootPc){
+  var bestBase = 60, bestCount = -1;
+  for (var oct = 2; oct <= 7; oct++){
+    var base = (oct + 1) * 12 + rootPc, cnt = 0;
+    for (var i = 0; i < notes.length; i++){
+      if (notes[i].midi >= base && notes[i].midi <= base + 11) cnt++;
+    }
+    if (cnt > bestCount){ bestCount = cnt; bestBase = base; }
+  }
+  return bestBase;
+}
+
+function jpOf(midi, rootPc, baseMidi){
+  var d = midi - baseMidi;
+  var oct = Math.floor(d / 12);
+  var rel = ((d % 12) + 12) % 12;
+  return {num: DEG[rel], oct: oct};
+}
+
+function jpHTML(num, oct){
+  var s = num.replace('#', '<i class="acc">♯</i>');
+  if (oct > 0) s += '<sup>' + new Array(oct + 1).join('•') + '</sup>';
+  if (oct < 0) s += '<sub>' + new Array(-oct + 1).join('•') + '</sub>';
+  return s;
+}
+
+function tubeRows(rootPc){
+  var rows = [];
+  for (var i = 0; i < TUBES.length; i++){
+    var t = TUBES[i];
+    var rel = ((t.pc - rootPc) + 12) % 12;
+    var d = DEG[rel];
+    rows.push({name:t.name, label:t.label, deg:d, clean:d.indexOf('#') < 0});
+  }
+  return rows;
+}
+
+var state = { frames: [], notes: [], rootPc: 0, base: 60, autoKey: true, hop: 0.04, running: false,
+              tubeIdx: 2, tubeRoot: 62 };
+
+function render(){
+  var notes = state.notes;
+  var sel = document.getElementById('keySel');
+  var rootPc;
+  if (sel.value === 'auto'){
+    rootPc = notes.length ? detectKey(notes) : 0;
+    state.autoKey = true;
+  } else {
+    rootPc = parseInt(sel.value, 10);
+    state.autoKey = false;
+  }
+  state.rootPc = rootPc;
+  var base = notes.length ? computeBase(notes, rootPc) : 60;
+  state.base = base;
+
+  var tsel = document.getElementById('tubeSel');
+  var ti = tsel ? parseInt(tsel.value, 10) : 2;
+  if (!(ti >= 0 && ti < TUBES.length)) ti = 2;
+  state.tubeIdx = ti;
+  state.tubeRoot = TUBES[ti].root;
+  var th = document.getElementById('tubeHint');
+  if (th){
+    var trow = tubeRows(rootPc)[ti];
+    th.textContent = '筒音 ロ = ' + midiToName(TUBES[ti].root)
+      + (trow.clean ? '　本调读作 作 ' + trow.deg : '　本调下筒音落在变化音上');
+  }
+
+  var kh = document.getElementById('keyHint');
+  kh.textContent = '当前：1 = ' + NOTE_DISP[rootPc]
+    + (state.autoKey && notes.length ? '（自动判断）' : '');
+
+  renderNotes(notes, rootPc, base);
+  renderTubes(rootPc);
+  if (lastMon.note > 0) setMonitor(lastMon.note, lastMon.cents, lastMon.freq);
+
+  var cb = document.getElementById('copyBtn'), db = document.getElementById('dlBtn');
+  var jb = document.getElementById('jsonBtn');
+  cb.disabled = !notes.length; db.disabled = !notes.length;
+  if (jb) jb.disabled = !notes.length;
+  var jdb = document.getElementById('jsonDlBtn');
+  if (jdb) jdb.disabled = !notes.length;
+  document.getElementById('notesMeta').textContent = notes.length
+    ? ('共 ' + notes.length + ' 个音，总时长约 ' + (notes[notes.length-1].end).toFixed(1) + ' 秒')
+    : '还没有内容';
+}
+
+function renderNotes(notes, rootPc, base){
+  var box = document.getElementById('notes');
+  if (!notes.length){
+    box.innerHTML = '<div class="empty">识别出的音符会按顺序排在这里：上排音名，中排简谱，下排尺八假名。</div>';
+    return;
+  }
+  var max = 600, html = [];
+  var n = Math.min(notes.length, max);
+  for (var i = 0; i < n; i++){
+    var nt = notes[i];
+    var jp = jpOf(nt.midi, rootPc, base);
+    var off = jp.num.indexOf('#') >= 0;
+    var kk = kanaHTML(nt.midi, state.tubeRoot);
+    html.push('<div class="note' + (off ? ' off' : '') + kk.cls + (nt.dur >= 0.5 ? ' long' : '') + '" title="'
+      + midiToName(nt.midi) + '　' + nt.dur.toFixed(2) + ' 秒　音分偏差 ' + (nt.cents >= 0 ? '+' : '') + nt.cents.toFixed(0)
+      + '　置信 ' + nt.conf.toFixed(2) + '　假名 ' + kanaText(nt.midi, state.tubeRoot)
+      + '（' + TUBES[state.tubeIdx].name + '）">'
+      + '<span class="nm">' + midiToName(nt.midi) + '</span>'
+      + '<span class="jp">' + jpHTML(jp.num, jp.oct) + '</span>'
+      + '<span class="kn">' + kk.html + '</span></div>');
+  }
+  box.innerHTML = html.join('');
+  if (notes.length > max){
+    box.innerHTML += '<div class="empty">…还有 ' + (notes.length - max) + ' 个音，下载 txt 看完整序列。</div>';
+  }
+}
+
+function renderTubes(rootPc){
+  var rows = tubeRows(rootPc);
+  var h = '<table><thead><tr><th>管长</th><th>筒音</th><th>本调读作</th><th>说明</th></tr></thead><tbody>';
+  for (var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    h += '<tr class="pick' + (i === state.tubeIdx ? ' picked' : '') + '" data-idx="' + i + '">'
+      + '<td>' + r.name + '</td><td class="mono">' + r.label + '</td>'
+      + '<td class="mono ' + (r.clean ? 'ok' : 'no') + '">' + (r.clean ? ('作 ' + r.deg) : ('作 ' + r.deg + '（变化音）')) + '</td>'
+      + '<td class="' + (r.clean ? 'ok' : 'no') + '">' + (r.clean ? '顺手' : '不推荐') + '</td></tr>';
+  }
+  h += '</tbody></table>';
+  h += '<div class="hint" style="margin-top:10px">当前调：1 = ' + NOTE_DISP[rootPc]
+     + '　·　点任意一行即可把那支管设为上面的「管长」，识别结果会立刻换成该管的假名。</div>';
+  var tbl = document.getElementById('tubeTable');
+  tbl.innerHTML = h;
+  var trs = tbl.getElementsByTagName('tr');
+  for (var t = 0; t < trs.length; t++){
+    (function(tr){
+      var a = tr.getAttribute('data-idx');
+      if (a === null) return;
+      tr.onclick = function(){ pickTube(parseInt(a, 10)); };
+    })(trs[t]);
+  }
+}
+
+var lastMon = {note:-1, cents:0, freq:0};
+
+function setMonitor(note, cents, freq){
+  lastMon = {note:note, cents:cents, freq:freq};
+  var bn = document.getElementById('bigNote');
+  var bm = document.getElementById('bigMeta');
+  var bj = document.getElementById('bigJp');
+  var nd = document.getElementById('needle');
+  if (note < 0){
+    bn.textContent = '—'; bn.className = 'big';
+    bm.textContent = '没有检测到稳定音高';
+    bj.innerHTML = '<span class="none">简谱</span>';
+    nd.style.left = '50%';
+    return;
+  }
+  bn.textContent = midiToName(note); bn.className = 'big on';
+  bm.textContent = '频率 ' + freq.toFixed(1) + ' Hz　音分偏差 '
+    + (cents >= 0 ? '+' : '') + cents.toFixed(0) + (Math.abs(cents) < 12 ? '（准）' : '');
+  nd.style.left = Math.max(0, Math.min(100, 50 + cents * 1)) + '%';
+  var jp = jpOf(note, state.rootPc, state.base);
+  bj.innerHTML = jpHTML(jp.num, jp.oct);
+}
+
+function setStatus(t){ document.getElementById('status').textContent = t; }
+function setBar(p){
+  var b = document.querySelector('.bar > i');
+  if (b) b.style.width = Math.max(0, Math.min(100, p)) + '%';
+}
+
+var mic = {ctx:null, stream:null, analyser:null, buf:null, raf:0, t0:0, lastTick:0, hopSum:0, hopN:0, counter:0};
+
+function stopAll(){
+  if (mic.raf) cancelAnimationFrame(mic.raf);
+  mic.raf = 0;
+  if (mic.stream){ var tr = mic.stream.getTracks(); for (var i=0;i<tr.length;i++) tr[i].stop(); }
+  if (mic.ctx){ try { mic.ctx.close(); } catch(e){} }
+  mic.ctx = null; mic.stream = null; mic.analyser = null;
+  mic.lastTick = 0; mic.hopSum = 0; mic.hopN = 0; mic.counter = 0;
+  state.running = false;
+  document.getElementById('micBtn').disabled = false;
+  document.getElementById('stopBtn').disabled = true;
+  setBar(0);
+}
+
+function mkCtx(rate){
+  try { return new (window.AudioContext || window.webkitAudioContext)({sampleRate: rate}); }
+  catch(e){ return new (window.AudioContext || window.webkitAudioContext)(); }
+}
+
+function startMic(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus('这个页面拿不到麦克风权限。请改用「上传音频文件」，效果一样。');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}})
+  .then(function(stream){
+    mic.stream = stream;
+    mic.ctx = mkCtx(16000);
+    var src = mic.ctx.createMediaStreamSource(stream);
+    var lp = mic.ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.707;
+    var an = mic.ctx.createAnalyser();
+    var want = mic.ctx.sampleRate * 0.07;
+    an.fftSize = want <= 1024 ? 1024 : (want <= 2048 ? 2048 : 4096);
+    src.connect(lp); lp.connect(an);
+    mic.analyser = an;
+    mic.buf = new Float32Array(an.fftSize);
+    mic.t0 = performance.now();
+    mic.lastTick = 0; mic.hopSum = 0; mic.hopN = 0; mic.counter = 0;
+    state.frames = [];
+    state.running = true;
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('stopBtn').disabled = false;
+    setStatus('正在听。哼一段旋律，或者对着麦克风吹尺八。');
+    micTick();
+  })
+  .catch(function(err){
+    setStatus('麦克风没打开（' + (err && err.name ? err.name : '未知原因')
+      + '）。可以直接改用「上传音频文件」。');
+  });
+}
+
+function micTick(){
+  if (!state.running || !mic.analyser) return;
+  mic.analyser.getFloatTimeDomainData(mic.buf);
+  var now = performance.now();
+  var t = (now - mic.t0) / 1000;
+  var hop = mic.lastTick ? (now - mic.lastTick) / 1000 : 0.033;
+  mic.lastTick = now;
+  hop = Math.max(0.008, Math.min(0.12, hop));
+  mic.hopSum += hop; mic.hopN++;
+  state.hop = mic.hopSum / mic.hopN;
+
+  var r = detectPitch(mic.buf, mic.ctx.sampleRate, 70, 1400);
+  state.frames.push({t:t, f:r.f, conf:r.conf, rms:r.rms});
+  if (state.frames.length > 12000) state.frames.splice(0, 2000);
+
+  if (r.f > 0 && r.conf >= 0.5){
+    var mf = freqToMidi(r.f);
+    setMonitor(Math.round(mf), (mf - Math.round(mf)) * 100, r.f);
+  } else {
+    setMonitor(-1, 0, 0);
+  }
+
+  mic.counter++;
+  if (mic.counter % 12 === 0){
+    state.notes = segmentNotes(state.frames, state.hop, 0.11, 0.5);
+    render();
+    setStatus('正在听 — 已识别 ' + state.notes.length + ' 个音。'
+      + (state.frames.length >= 12000 ? '（仅保留最近约 2 分钟，需要更长的请先停止再清空）' : ''));
+  }
+  mic.raf = requestAnimationFrame(micTick);
+}
+
+function nextTick(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+
+function analyzeFile(file){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){ setStatus('浏览器不支持音频解析，请换 Chrome 或 Edge。'); return; }
+  stopAll();
+  state.frames = []; state.notes = []; render();
+  setStatus('正在读取文件…');
+  var fr = new FileReader();
+  fr.onload = function(){
+    var ctx = new AC();
+    ctx.decodeAudioData(fr.result, function(abuf){
+      runAnalysis(abuf, ctx).catch(function(e){
+        setStatus('分析出错：' + e.message);
+      });
+    }, function(){ setStatus('这个音频格式解不开，试试 MP3 / WAV / M4A。'); });
+  };
+  fr.onerror = function(){ setStatus('文件读取失败。'); };
+  fr.readAsArrayBuffer(file);
+}
+
+async function runAnalysis(abuf, ctx){
+  var SR = 8000;
+  setStatus('正在降采样…');
+  setBar(4);
+  await nextTick();
+
+  var off;
+  try {
+    off = new OfflineAudioContext(1, Math.max(1, Math.ceil(abuf.duration * SR)), SR);
+  } catch(e){
+    off = new (window.webkitOfflineAudioContext)(1, Math.max(1, Math.ceil(abuf.duration * SR)), SR);
+  }
+  var src = off.createBufferSource();
+  src.buffer = abuf;
+  var lp = off.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2000; lp.Q.value = 0.707;
+  src.connect(lp); lp.connect(off.destination);
+  src.start(0);
+  var rendered = await off.startRendering();
+  var data = rendered.getChannelData(0);
+
+  var WIN = 1024, HOP = 320;
+  var hopSec = HOP / SR;
+  var total = Math.max(1, Math.floor((data.length - WIN) / HOP));
+  setStatus('正在逐帧识别音高…');
+  var frames = [], t0 = performance.now();
+  for (var i = 0, k = 0; i + WIN <= data.length; i += HOP, k++){
+    var r = detectPitch(data.subarray(i, i + WIN), SR, 60, 1400);
+    frames.push({t: (i / SR), f: r.f, conf: r.conf, rms: r.rms});
+    if (k % 240 === 0){
+      setBar(k / total * 100);
+      setStatus('正在识别… ' + Math.round(k / total * 100) + '%');
+      await nextTick();
+    }
+  }
+  setBar(100);
+  state.frames = frames;
+  state.hop = hopSec;
+  state.notes = segmentNotes(frames, hopSec, 0.085, 0.50);
+  render();
+  try { ctx.close(); } catch(e){}
+  var secs = ((performance.now() - t0) / 1000).toFixed(1);
+  setStatus('分析完成：识别到 ' + state.notes.length + ' 个音（用时 ' + secs + ' 秒）。'
+    + (state.notes.length ? '' : '没识别到内容的话，试试换个更清晰的音频，或自己哼一遍重录。'));
+  setTimeout(function(){ setBar(0); }, 700);
+}
+
+function seqText(){
+  var out = [], rootPc = state.rootPc, base = state.base, i;
+  var tb = TUBES[state.tubeIdx];
+  out.push('音名 / 简谱 / 尺八假名 对照');
+  out.push('调号：1 = ' + NOTE_DISP[rootPc] + '　　' + tb.name + '（' + tb.label
+    + '，筒音 ロ = ' + midiToName(tb.root) + '）');
+  out.push('假名＝指法（由管长定）；简谱＝读法（由调号定）。文本里 (半) ＝ 谱面上的删除线半音位。');
+  out.push('');
+  var ns = ['音名', '简谱', '假名', '时长(秒)', '音分', '置信'], i;
+  for (i = 0; i < state.notes.length; i++){
+    var nt = state.notes[i];
+    if (i % 8 === 0){
+      out.push('');
+      out.push(ns.join('\t'));
+    }
+    var jp = jpOf(nt.midi, rootPc, base);
+    var dot = (jp.oct > 0 ? '↑'.repeat(jp.oct) : (jp.oct < 0 ? '↓'.repeat(-jp.oct) : ''));
+    out.push(midiToName(nt.midi) + '\t' + jp.num + dot + '\t' + kanaText(nt.midi, tb.root) + '\t'
+      + nt.dur.toFixed(2) + '\t' + (nt.cents >= 0 ? '+' : '') + nt.cents.toFixed(0) + '\t' + nt.conf.toFixed(2));
+  }
+  out.push('');
+  out.push('音名序列：');
+  var names = [];
+  for (i = 0; i < state.notes.length; i++) names.push(midiToName(state.notes[i].midi));
+  out.push(names.join(' '));
+  out.push('');
+  out.push('尺八假名序列（' + tb.name + '，' + tb.label + '）：');
+  var kns = [];
+  for (i = 0; i < state.notes.length; i++) kns.push(kanaText(state.notes[i].midi, tb.root));
+  out.push(kns.join(' '));
+  return out.join('\n');
+}
+
+function pickTube(idx){
+  var sel = document.getElementById('tubeSel');
+  if (!sel) return;
+  sel.value = String(idx);
+  render();
+}
+
+/* 导出「尺八谱数据」：把这一整段交给尺八假名谱流程，无需再逐音核对 */
+function exportData(){
+  var notes = [], i, half = 0, undef = 0, below = 0, above = 0;
+  var tb = TUBES[state.tubeIdx];
+  for (i = 0; i < state.notes.length; i++){
+    var nt = state.notes[i];
+    var jp = jpOf(nt.midi, state.rootPc, state.base);
+    var k = kanaFor(nt.midi, tb.root);
+    if (k.half) half++;
+    if (k.undef) undef++;
+    if (k.low) below++;
+    if (k.high) above++;
+    notes.push({
+      i: i + 1,
+      name: midiToName(nt.midi),
+      midi: nt.midi,
+      deg: jp.num.replace('#', '♯'),
+      oct: jp.oct,
+      kana: (k.low || k.undef) ? null : (k.base + (k.sup > 0 ? new Array(k.sup + 1).join('甲') : '')),
+      half: !!k.half,
+      low: !!k.low,
+      high: !!k.high,
+      undef: !!k.undef,
+      dur: Number(nt.dur.toFixed(3)),
+      cents: Number(nt.cents.toFixed(1)),
+      conf: Number(nt.conf.toFixed(2))
+    });
+  }
+  return {
+    tool: '听音记谱器',
+    v: 1,
+    generatedAt: new Date().toISOString(),
+    title: (document.getElementById('titleInput') || {}).value || '',
+    meter: (document.getElementById('meterSel') || {}).value || '',
+    bpm: parseFloat((document.getElementById('bpmInput') || {}).value) || null,
+    source: 'listening',
+    key: { label: '1 = ' + NOTE_DISP[state.rootPc], degree1: NOTE_DISP[state.rootPc], pc: state.rootPc },
+    tube: {
+      size: tb.name,
+      label: tb.label,
+      rootName: midiToName(tb.root),
+      rootMidi: tb.root,
+      reading: tubeRows(state.rootPc)[state.tubeIdx].deg
+    },
+    noteCount: notes.length,
+    flags: { halfCount: half, undefCount: undef, belowCount: below, aboveCount: above },
+    notes: notes
+  };
+}
+
+function init(){
+  var micBtn = document.getElementById('micBtn');
+  if (!micBtn) return;
+  document.getElementById('micBtn').addEventListener('click', startMic);
+  document.getElementById('stopBtn').addEventListener('click', function(){ stopAll(); setStatus('已停止。'); });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    stopAll(); state.frames = []; state.notes = [];
+    setMonitor(-1, 0, 0); render(); setStatus('已清空。');
+  });
+  document.getElementById('keySel').addEventListener('change', render);
+  var tsel = document.getElementById('tubeSel');
+  if (tsel) tsel.addEventListener('change', render);
+  var jb = document.getElementById('jsonBtn');
+  if (jb) jb.addEventListener('click', function(){
+    if (!state.notes.length) return;
+    var txt = JSON.stringify(exportData(), null, 1);
+    var done = function(){
+      setStatus('已复制「尺八谱数据」（' + state.notes.length + ' 个音）。直接粘给我，我照着排 A4 打印谱。');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+    } else { fallbackCopy(txt); done(); }
+  });
+  var jdb = document.getElementById('jsonDlBtn');
+  if (jdb) jdb.addEventListener('click', function(){
+    if (!state.notes.length) return;
+    var blob = new Blob([JSON.stringify(exportData(), null, 1)], {type:'application/json'});
+    var a = document.createElement('a');
+    var t = (exportData().title || '听音').replace(/[\\/:*?"<>|]/g, '_');
+    a.href = URL.createObjectURL(blob);
+    a.download = t + '_尺八谱数据.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    setStatus('已下载「' + t + '_尺八谱数据.json」——把它交给 你的 Agent 的尺八假名谱技能即可排谱。');
+  });
+  document.getElementById('fileInput').addEventListener('change', function(e){
+    if (e.target.files && e.target.files[0]) analyzeFile(e.target.files[0]);
+  });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var txt = seqText();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ setStatus('已复制到剪贴板。'); },
+        function(){ fallbackCopy(txt); });
+    } else fallbackCopy(txt);
+  });
+  document.getElementById('dlBtn').addEventListener('click', function(){
+    var blob = new Blob([seqText()], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '音名序列_' + NOTE_DISP[state.rootPc] + '调.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  });
+  setMonitor(-1, 0, 0);
+  render();
+}
+
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'absolute'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); setStatus('已复制到剪贴板。'); }
+  catch(e){ setStatus('复制失败，请手动选中或用「下载 txt」。'); }
+  document.body.removeChild(ta);
+}
+
+if (typeof document !== 'undefined' && document.getElementById && document.getElementById('micBtn')) {
+  init();
+}
+</script>
+</body>
+</html>
