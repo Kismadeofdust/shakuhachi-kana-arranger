@@ -20,7 +20,7 @@ Use these defaults unless the user specifies otherwise:
 
 - Pipe: 1.8 shaku, standard D, fundamental `ロ = D4`
 - School: Kinko-ryu; use `ロ ツ レ チ リ`, never Tozan-ryu `ハ`
-- Output: landscape A4 HTML, one page when readable and two pages when necessary
+- Output: landscape A4 HTML, one page when readable and two pages when necessary. If the user asks for a "vertical score", "vertical layout", "rotate the text 90 degrees", or circles individual note cells in a screenshot, produce the vertical variant instead (see "Vertical Score Variant" below).
 - Performance marks: include `メリ`, `カリ`, `アタリ`, and `ゆり` where musically appropriate
 
 For another pipe length or school, read `references/shakuhachi-basics.md` and adapt the mapping explicitly.
@@ -154,6 +154,28 @@ Layout rules:
 
 Use `assets/score-template.html` only when an additional screen-reading version with fuller lyrics or commentary is requested.
 
+### Vertical Score Variant (only on explicit user request)
+
+Trigger: the user asks for a "vertical score", "vertical layout", "text rotated 90 degrees", "per-cell rotation", or circles individual note cells in a screenshot.
+
+Default method — apply this, do not substitute a whole-page rotation:
+
+1. Start from the finished landscape A4 HTML.
+2. Insert these two rules before the first `</style>`:
+
+   ```css
+   .n{transform:rotate(-90deg);transform-origin:center center}   /* each note cell rotates 90° counter-clockwise in place */
+   .n.dash{transform:none}                                       /* sustain dashes are rhythm marks and stay horizontal */
+   ```
+
+3. Or run `python scripts/make_vertical.py <landscape.html> [output.html]` (appends `_vertical` when output is omitted; refuses to re-convert an already-vertical file).
+
+Contract: the paper (`A4 portrait`, `.page` 210×297), measure cards, cell positions, title, header, reference strip, chips, and performance notes all stay exactly as in the landscape version — `transform` does not change layout boxes, so nothing moves. Only the number+kana group inside each `.n` cell stands up, reading upward-left, with the `甲` superscript following the kana. The sustain dashes (`.n.dash`, `–` / `—`) must stay horizontal; otherwise the rhythm is unreadable.
+
+Verify with a headless screenshot: (a) header/legend/notes remain horizontal, (b) note cells stand up, (c) sustain dashes stay horizontal, (d) no cells collide or overflow.
+
+Pitfall: rotating the whole `.page` with `transform: rotate(-90deg)` rotates the title and all notes too — this is NOT the vertical variant and should not be used. If the user circles a single note cell, rotate per-cell; only consider whole-page rotation if the user explicitly circles the entire page.
+
 ## 7. Deliver and Verify
 
 Save the primary file as:
@@ -184,6 +206,7 @@ Before delivery, verify:
 - `scripts/listen_to_score.py`: listening JSON to summary, normalized data, and A4 draft
 - `scripts/a4_fit_engine.py`: A4 generation and layout engine
 - `scripts/a4_fit.py`: layout measurement helper
+- `scripts/make_vertical.py`: build the vertical variant from a landscape score (per-cell 90° rotation, sustain dashes stay horizontal)
 - `scripts/a4_shot.js`: optional Playwright screenshot and measurement helper
 - `scripts/pdf_to_png.py`: image-only PDF renderer
 - `scripts/kana_map_test.js`: mapping contract tests

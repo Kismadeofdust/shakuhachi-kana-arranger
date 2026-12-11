@@ -103,7 +103,8 @@ The detailed reference documents retain Chinese technical terminology so that es
     ├── a4_fit_engine.py            A4 generation and layout engine
     ├── a4_fit.py                   Layout measurement helper
     ├── a4_shot.js                  Playwright measurement helper
-    └── kana_map_test.js            Mapping contract tests
+    ├── kana_map_test.js            Mapping contract tests
+    └── make_vertical.py            Vertical variant (per-cell 90° rotation)
 ```
 
 ## Testing the Listening Transcriber Mapping
